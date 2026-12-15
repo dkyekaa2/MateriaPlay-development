@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
+const apiTarget = process.env.API_BACKEND_URL || "http://127.0.0.1:4000";
+
 const nextConfig: NextConfig = {
-  /* config options here */
   experimental: {
     agentFeedback: true,
+    proxyClientMaxBodySize: "15mb",
   },
   cacheComponents: true,
   partialPrefetching: true,
@@ -14,6 +16,14 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${apiTarget}/api/:path*`,
+      },
+    ];
   },
 };
 
