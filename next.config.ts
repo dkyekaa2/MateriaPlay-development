@@ -1,12 +1,13 @@
 import type { NextConfig } from "next";
 
-const apiTarget = process.env.API_BACKEND_URL || "http://127.0.0.1:4000";
+const useExternalApi = process.env.USE_EXTERNAL_API === "true" && Boolean(process.env.API_BACKEND_URL);
 
 const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
     proxyClientMaxBodySize: "15mb",
   },
+  serverExternalPackages: ["pdfjs-dist", "mammoth"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -18,6 +19,8 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
+    if (!useExternalApi) return [];
+    const apiTarget = process.env.API_BACKEND_URL!;
     return [
       {
         source: "/api/:path*",
