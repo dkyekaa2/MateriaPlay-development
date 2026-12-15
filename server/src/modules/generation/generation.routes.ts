@@ -9,6 +9,7 @@ import { analysisPrompt, repairPrompt, worldPrompt } from "../ai/prompts";
 import { heuristicAnalyze } from "../ai/demo/heuristicAnalyzer";
 import { generateDemoWorld } from "../ai/demo/demoWorldGenerator";
 import { applyGrounding } from "./grounding";
+import { normalizeWorldJson } from "./normalizeWorld";
 import {
   GenerationConfigSchema,
   MaterialAnalysisSchema,
@@ -23,12 +24,14 @@ async function generateValidated<T>(
   provider: LLMProvider,
   prompt: { system: string; user: string },
   schema: ZodType<T>,
+  preprocess?: (raw: unknown) => unknown,
 ): Promise<T> {
   let raw = await provider.completeJSON(prompt);
   for (let attempt = 0; attempt < 2; attempt++) {
     let issues: string;
     try {
-      const parsed = schema.safeParse(extractJson(raw));
+      const json = extractJson(raw);
+      const parsed = schema.safeParse(preprocess ? preprocess(json) : json);
       if (parsed.success) return parsed.data;
       issues = parsed.error.issues
         .slice(0, 30)
@@ -103,7 +106,12 @@ generationRouter.post(
 
     const provider = getProvider();
     let config: WorldConfig = provider
-      ? await generateValidated(provider, worldPrompt(body.analysis, body.config, body.lang), WorldConfigSchema)
+      ? await generateValidated(
+          provider,
+          worldPrompt(body.analysis, body.config, body.lang),
+          WorldConfigSchema,
+          (raw) => normalizeWorldJson(raw, body.analysis),
+        )
       : WorldConfigSchema.parse(generateDemoWorld(body.analysis, body.config));
 
     config = {

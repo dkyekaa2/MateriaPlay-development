@@ -4,6 +4,7 @@ import { extractJson, generationModeLabel, getProvider, type LLMProvider } from 
 import { repairPrompt, worldPrompt } from "@/server/src/modules/ai/prompts";
 import { generateDemoWorld } from "@/server/src/modules/ai/demo/demoWorldGenerator";
 import { applyGrounding } from "@/server/src/modules/generation/grounding";
+import { normalizeWorldJson } from "@/server/src/modules/generation/normalizeWorld";
 import { GenerationConfigSchema, MaterialAnalysisSchema } from "@/shared/schemas/analysis";
 import { WorldConfigSchema, type WorldConfig } from "@/shared/schemas/world";
 
@@ -20,12 +21,14 @@ async function generateValidated<T>(
   provider: LLMProvider,
   prompt: { system: string; user: string },
   schema: ZodType<T>,
+  preprocess?: (raw: unknown) => unknown,
 ): Promise<T> {
   let raw = await provider.completeJSON(prompt);
   for (let attempt = 0; attempt < 2; attempt++) {
     let issues: string;
     try {
-      const parsed = schema.safeParse(extractJson(raw));
+      const json = extractJson(raw);
+      const parsed = schema.safeParse(preprocess ? preprocess(json) : json);
       if (parsed.success) return parsed.data;
       issues = parsed.error.issues
         .slice(0, 30)
@@ -49,7 +52,12 @@ export async function POST(req: Request) {
     const { extractedText, analysis, config: cfg, lang } = parsed.data;
     const provider = getProvider();
     let config: WorldConfig = provider
-      ? await generateValidated(provider, worldPrompt(analysis, cfg, lang), WorldConfigSchema)
+      ? await generateValidated(
+          provider,
+          worldPrompt(analysis, cfg, lang),
+          WorldConfigSchema,
+          (raw) => normalizeWorldJson(raw, analysis),
+        )
       : WorldConfigSchema.parse(generateDemoWorld(analysis, cfg));
 
     config = {

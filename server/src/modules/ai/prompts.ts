@@ -78,10 +78,10 @@ Requirements:
 - Sprites: slime, bat, golem, wisp, dragon. Terrains: meadow, forest, desert, cave, snow, volcano, castle. Theme: ${cfg.theme}.
 - All keys are lowercase slugs (a-z, 0-9, -, _), unique.
 - items: 3-6 items (WEAPON/ARMOR/ACCESSORY with bonuses 1-5, CONSUMABLE with healAmount 20-60, COLLECTIBLE). Reward keys must reference items.
-- NPC dialogue: {"greeting", "lessons":[{"text","sourceExcerpt"}], "farewell"}; lessons teach the unit content.
+- NPC dialogue MUST be an object with ALL 3 fields: {"greeting": string, "lessons": [{"text": string, "sourceExcerpt": string}] (1-4 items teaching the unit), "farewell": string}.
 ${cfg.worldName ? `- World name: "${cfg.worldName.replace(/"/g, "'")}"` : ""}
 
-Return JSON: {"name","description","subject","theme","audience":"${cfg.audience}","difficulty":"${cfg.difficulty}","story":{"intro","goal","ending"},"regions":[{"key","name","description","topicTitle","terrain","landmarks":[{"key","name","description","fact"}],"npcs":[...],"questions":[{"key","type","prompt","payload","answer","explanation","sourceExcerpt","difficulty","needsReview"}],"quests":[{"key","type","title","description","learningObjective","giverNpcKey","objectives","rewardExp","rewardGold","rewardItemKey"}],"enemies":[{"key","name","description","level","hp","attack","isBoss","questionKeys","rewardExp","rewardGold","rewardItemKey","sprite"}]}],"items":[...]}
+Return JSON: {"name","description","subject","theme","audience":"${cfg.audience}","difficulty":"${cfg.difficulty}","story":{"intro","goal","ending"},"regions":[{"key","name","description","topicTitle","terrain","landmarks":[{"key","name","description","fact"}],"npcs":[{"key","name","role","dialogue":{"greeting","lessons":[{"text","sourceExcerpt"}],"farewell"},"hint"}],"questions":[{"key","type","prompt","payload","answer","explanation","sourceExcerpt","difficulty","needsReview"}],"quests":[{"key","type","title","description","learningObjective","giverNpcKey","objectives","rewardExp","rewardGold","rewardItemKey"}],"enemies":[{"key","name","description","level","hp","attack","isBoss","questionKeys","rewardExp","rewardGold","rewardItemKey","sprite"}]}],"items":[...]}
 
 <<<MATERIAL>>>
 ${JSON.stringify({ subject: analysis.subject, overview: analysis.overview, units: topics })}
