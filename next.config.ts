@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: "15mb",
   },
   serverExternalPackages: ["pdfjs-dist", "mammoth"],
+  outputFileTracingIncludes: {
+    "/api/materials/extract": ["./node_modules/pdfjs-dist/legacy/build/**/*"],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

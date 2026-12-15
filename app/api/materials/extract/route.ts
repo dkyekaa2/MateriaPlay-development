@@ -9,6 +9,8 @@ import {
   normalizeText,
 } from "@/server/src/modules/materials/extraction.service";
 
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
   try {
     const contentType = req.headers.get("content-type") ?? "";
